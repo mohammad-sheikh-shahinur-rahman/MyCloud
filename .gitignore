@@ -1,0 +1,91 @@
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.egg-info/
+
+# Dependencies
+.venv/
+venv/
+node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*.bak
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+credentials.json
+secrets.json
+*.pem
+*.key
+
+# Editors
+.vscode/
+.idea/
+*.sublime-*
+*~
+
+# Coverage
+.coverage
+coverage/
+htmlcov/
+
+# Python cache
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Distribution
+dist/
+target/
+
+# C++ / CMake build
+build*/
+cmake-build-*/
+CMakeFiles/
+compile_commands.json
+*.a
+*.so
+*.dylib
+televault
+tvt
+
+# Fetched dependency sources (local copies for fast reconfigure)
+nlohmann_json-src/
+spdlog-src/
+
+# Generated docs
+site/
+
+# AI / LLM tool configs (local, not for repo)
+.agents/
+.qwen/
+.claude/
+.cursor/
+.aider*
+.copilot/
+
+# Cloudflare / Workers (local cache)
+.wrangler/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# TeleVault local data and credentials
+*.partial
+*.progress
+a.out
+config.json
+telegram.json
+td.binlog
+*.binlog
+*.session
+tdlib/

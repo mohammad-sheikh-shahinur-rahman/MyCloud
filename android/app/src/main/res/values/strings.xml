@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyCloud</string>
+    <string name="app_publisher">IT Amadersomaj Inc.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_photos">Photos</string>
+    <string name="nav_albums">Albums</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_settings">Settings</string>
+</resources>

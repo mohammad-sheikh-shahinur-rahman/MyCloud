@@ -1,0 +1,15 @@
+# Android/Gradle local build state
+.gradle/
+.kotlin/
+local.properties
+**/build/
+**/.cxx/
+
+# Local signing and developer-only Telegram identifiers
+keystore.properties
+keystore/*.jks
+
+# Prebuilt native dependencies required to build the Android module.
+# (The repository root ignores generic *.so/*.a build artifacts.)
+!app/src/main/jniLibs/*/*.so
+!app/src/main/cpp/third_party/openssl/*/lib/*.a
