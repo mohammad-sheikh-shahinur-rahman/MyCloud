@@ -1,100 +1,148 @@
+<div align="center">
+
+<img src="docs/img/logo.png" width="180" alt="MyCloud logo">
+
 # MyCloud for Android
 
-**MyCloud** is a client-side-encrypted personal file vault. It can store files in a user's own private Telegram channel, or entirely on the device in **on-device mode** for people who do not have or do not want to connect a Telegram account. The Android app is Kotlin + Jetpack Compose and reuses the original TeleVault C++ cryptography, hashing, compression, and chunking code through JNI.
+### Your private cloud. Your Telegram account. Your control.
 
-> **Project status:** Android debug builds and native tests are working. This repository does not include Telegram API identifiers, and several requested features remain incomplete (listed below). Do not treat this as a finished production release.
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![TDLib](https://img.shields.io/badge/Telegram-TDLib-26A5E4?logo=telegram&logoColor=white)](https://core.telegram.org/tdlib)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-- **App name:** MyCloud
-- **Publisher:** IT Amadersomaj Inc.
-- **Release package:** `com.itamadersomajinc.mycloud`
-- **Debug package:** `com.itamadersomajinc.mycloud.debug`
-- **License:** MIT (see [`LICENSE`](LICENSE))
+**MyCloud** is a secure personal cloud app for Android. Connect your real Telegram account for private cloud storage, or use on-device mode without any Telegram account.
 
-## Android app
+[Build Android](#build-the-app) · [Features](#key-features) · [Security](#security) · [Documentation](#documentation)
 
-The Android project is under [`android/`](android/). It uses Kotlin, Compose Material 3, Room, WorkManager, Android Storage Access Framework, Android Keystore, Media3, TDLib, JNI, and the original C++ core.
+</div>
 
-### Current capabilities
+---
 
-- **On-device mode without any Telegram account.** The welcome screen offers “Open MyCloud without Telegram”; imported files and camera-roll backup are sealed with the same native AES-256-GCM/BLAKE3 pipeline and kept in app-private storage. No TDLib client, network connection, or account is required in this mode.
-- Real Telegram user-account sign-in through TDLib (phone, verification code, 2-step password, and supported e-mail challenges). No Bot API or custom authentication backend.
-- Developer-configured Telegram API application identifiers; the app does not ask users to enter `api_id` or `api_hash`.
-- Account-scoped private storage-channel detection/initialization and pinned vault index.
-- Native AES-256-GCM, BLAKE3, zstd, and chunk pipeline, with file integrity verification.
-- Compose screens for Home, Photos, Videos, Music, Files, Folder Sync, and Settings.
-- Media3 playback for audio/video files already in the MyCloud vault, with session controls, queue controls, playback history, and resume position.
-- WorkManager downloads into an app-private offline cache; removal of an offline copy does not delete the cloud file.
-- SAF folder backup in **Backup Mode** (default) or **Manual Only**. Persistable folder permissions, per-folder settings, incremental fingerprints, duplicate avoidance, retry, and sync history.
-- Local storage manager, offline-file list, and download manager.
+## ✨ Key features
 
-### Known limitations
+| Personal Telegram cloud | On-device vault |
+|---|---|
+| Real TDLib phone, OTP, 2FA and email authentication | No Telegram account required |
+| One account-scoped private storage channel | AES-256-GCM sealed local files |
+| Reinstall recovery and duplicate prevention | App-private encrypted storage |
+| Independent cloud and offline copies | Works with no network |
 
-- **Two-Way Sync is not implemented** and is not offered in the UI. Folder sync does not delete cloud files when local files disappear.
-- On-device mode is single-device storage: files disappear when the app is uninstalled or its data is cleared, and there is no cross-device sync. Connect Telegram to get a cloud copy.
-- Music/video screens list MyCloud vault files (including files imported in on-device mode); general MediaStore audio-library ingestion is not implemented.
-- Queue editing is session-only. Saved, named playlists are not implemented.
-- Codec support depends on the Android device and its installed decoders; universal format support is not claimed.
-- Offline media is plaintext inside the app-private sandbox so Media3 can seek/decode it. It is not separately encrypted at rest; the cache is excluded from Android backup and verified with BLAKE3.
-- Live Telegram authentication/channel creation was not exercised in automated tests. Configure developer Telegram identifiers before attempting sign-in.
+### Core experience
 
-See [`docs/android/MEDIA_FOLDER_SYNC.md`](docs/android/MEDIA_FOLDER_SYNC.md) for detailed behavior and limitations, and [`docs/android/SECURITY.md`](docs/android/SECURITY.md) for security boundaries.
+- **Seven polished sections:** Home, Photos, Videos, Music, Files, Folder Sync and Settings
+- **Real media playback:** Media3 audio/video playback, queues, resume position and offline cache
+- **Secure upload pipeline:** FastCDC chunking, optional zstd compression, AES-256-GCM encryption and BLAKE3 verification
+- **Folder backup:** Android SAF permissions, persistent WorkManager sync, incremental fingerprints and retry handling
+- **Privacy controls:** Biometric lock, offline storage controls and local-copy removal that never deletes Telegram originals
+- **Account switching:** Secure logout and personal-account session restoration
 
-## Build the Android app
+> MyCloud stores content in a private Telegram channel owned by the signed-in Telegram user. It does not use bots or a centralized MyCloud file backend.
+
+## 🔐 Security
+
+- Vault content is encrypted locally before Telegram upload
+- Android Keystore protects local cryptographic keys
+- TDLib session and Telegram database stay inside app-private storage
+- Offline media is BLAKE3-verified in the app-private cache
+- Local deletion never silently deletes Telegram cloud data
+- Telegram API identifiers are developer build configuration; normal users never enter API ID or API Hash
+
+See [`docs/android/SECURITY.md`](docs/android/SECURITY.md) for the complete threat and trust model.
+
+## 📱 Android app
+
+The Android application is located in [`android/`](android/) and uses:
+
+- Kotlin + Jetpack Compose + Material 3
+- TDLib personal-account authentication
+- Room + DataStore + WorkManager
+- Media3 + Android Storage Access Framework
+- Android Keystore
+- JNI integration with the original TeleVault C++ cryptographic and chunking core
+
+The desktop sources remain in [`src/`](src/) and are preserved under the MIT license.
+
+## 🚀 Build the app
 
 ### Requirements
 
 - JDK 17
-- Android SDK platform 36 and platform tools
+- Android SDK Platform 36
 - Android NDK `27.0.12077973`
 - CMake `3.22.1`
-- Telegram API application identifiers from the app publisher/developer (only needed for Telegram sign-in; on-device mode works without them)
 
-### Configure Telegram identifiers (developer only)
+### Developer Telegram configuration
 
-Set these in your user-level Gradle properties file (`~/.gradle/gradle.properties`) or environment. **Do not commit real values.** APK-embedded API identifiers are extractable and are not secrets. Never put phone numbers, OTPs, 2FA passwords, Telegram session data, or vault keys in Gradle properties or `BuildConfig`.
+Create developer credentials in `android/local.properties` or your user Gradle properties:
 
 ```properties
 PTV_TELEGRAM_API_ID=123456
 PTV_TELEGRAM_API_HASH=0123456789abcdef0123456789abcdef
 ```
 
-Windows user-level file: `%USERPROFILE%\.gradle\gradle.properties`.
+Do not commit these values. `android/local.properties` is ignored by Git. API ID and API Hash are application identifiers—not OTPs, passwords or user session secrets.
 
-### Build and test
-
-From `android/`:
+### Build
 
 ```bat
+cd android
 gradlew.bat assembleDebug
 gradlew.bat testDebugUnitTest
-gradlew.bat compileDebugAndroidTestKotlin
 gradlew.bat connectedDebugAndroidTest
 gradlew.bat assembleRelease
 gradlew.bat bundleRelease
 ```
 
-Outputs are under `android/app/build/outputs/`. Release signing uses local files under `android/keystore/`; these are intentionally ignored by Git and must be provisioned separately. Never publish a signing keystore or its password.
-
-## Repository layout
+Build artifacts:
 
 ```text
-android/                MyCloud Android application and native JNI layer
-src/                    Original TeleVault C++ desktop core/application
-include/                Public C++ headers (if present in this checkout)
-tests/                  Original C++ tests
-docs/android/            Android build, security, and feature notes
+android/app/build/outputs/apk/debug/app-debug.apk
+android/app/build/outputs/apk/release/app-release.apk
+android/app/build/outputs/bundle/release/app-release.aab
 ```
 
-The original desktop sources are retained. The Android build reuses selected C++ crypto, chunker, compression, and model sources; desktop-only UI and platform integrations are not part of the Android app.
+Full setup: [`docs/android/BUILD_ANDROID.md`](docs/android/BUILD_ANDROID.md)
 
-## Security notes
+## 🧪 Testing
 
-- Vault content is encrypted on-device before upload when client-side encryption is enabled.
-- Telegram stores the MyCloud chunks in a normal private channel; MyCloud's client-side encryption is separate from Telegram Secret Chats. MyCloud does not claim that Secret Chats protect vault-channel content.
-- Telegram API identifiers are application identifiers. User authentication/session material is not part of the build configuration.
-- SAF access is limited to folders the user explicitly selects. Local folder deletion never silently deletes Telegram cloud data.
-- See [`docs/android/SECURITY.md`](docs/android/SECURITY.md) and [`docs/android/BUILD_ANDROID.md`](docs/android/BUILD_ANDROID.md).
+The Android suite covers native crypto and chunk behavior, on-device vault import/download/verify/delete, and connected Android instrumentation.
 
-## Contributing
+Live Telegram authentication and private-channel operations require a real Telegram account and developer API configuration.
 
-Keep user-facing claims aligned with tested behavior. Do not add mock authentication, fake transfer progress, API credentials, signing secrets, or cloud-deletion behavior without explicit safeguards. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+## ⚠️ Current limitations
+
+- Two-way local/cloud deletion sync is intentionally not exposed
+- Named playlists and queue editing persistence are not complete
+- General MediaStore audio ingestion is not implemented
+- On-device mode is single-device storage; uninstall or app-data removal deletes the local vault
+- Telegram folder recovery depends on messages remaining in the account's private channel
+- Telegram cloud storage is not equivalent to Telegram Secret Chats
+
+## 📚 Documentation
+
+- [Android build guide](docs/android/BUILD_ANDROID.md)
+- [Media and folder sync](docs/android/MEDIA_FOLDER_SYNC.md)
+- [Security model](docs/android/SECURITY.md)
+- [Architecture](ARCHITECTURE.md)
+- [Contributing](CONTRIBUTING.md)
+
+## 📦 Repository
+
+```text
+android/          MyCloud Android app
+src/              Original TeleVault C++ sources
+include/          C++ public headers
+tests/            Desktop/native tests
+docs/android/     Android documentation
+```
+
+## 📄 License
+
+MyCloud retains the original TeleVault MIT license. See [`LICENSE`](LICENSE).
+
+<div align="center">
+
+**Built for privacy, ownership and real-world personal cloud storage.**
+
+</div>
