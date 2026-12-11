@@ -15,12 +15,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val Brand = Color(0xFF176B52)
-private val BrandContainer = Color(0xFFE3F5ED)
-private val Teal = Color(0xFF4F72A4)
-private val LightBackground = Color(0xFFF5F8F6)
-private val DarkSurface = Color(0xFF0E1512)
-private val DarkSurfaceVariant = Color(0xFF1B2621)
+private val Brand = Color(0xFF1A73E8)
+private val BrandContainer = Color(0xFFE8F0FE)
+private val Violet = Color(0xFF7B61FF)
+private val LightBackground = Color(0xFFF7F9FC)
+private val DarkSurface = Color(0xFF0A0D12)
+private val DarkSurfaceVariant = Color(0xFF171B22)
 
 val Accent = Color(0xFF4F9CF9)
 
@@ -29,9 +29,9 @@ private val LightColors: ColorScheme = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = BrandContainer,
     onPrimaryContainer = Color(0xFF063E2B),
-    secondary = Teal,
+    secondary = Violet,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFF9CF1F6),
+    secondaryContainer = Color(0xFFE8E4FF),
     background = LightBackground,
     onBackground = Color(0xFF191C20),
     surface = Color.White,
@@ -43,12 +43,12 @@ private val LightColors: ColorScheme = lightColorScheme(
 )
 
 private val DarkColors: ColorScheme = darkColorScheme(
-    primary = Color(0xFF91D8BC),
-    onPrimary = Color(0xFF003827),
-    primaryContainer = Color(0xFF195642),
-    onPrimaryContainer = Color(0xFFCFF1DF),
-    secondary = Color(0xFF80D4DA),
-    onSecondary = Color(0xFF00363A),
+    primary = Color(0xFFA8C7FF),
+    onPrimary = Color(0xFF003060),
+    primaryContainer = Color(0xFF174A87),
+    onPrimaryContainer = Color(0xFFD8E2FF),
+    secondary = Color(0xFFC6BEFF),
+    onSecondary = Color(0xFF2E1F78),
     background = DarkSurface,
     onBackground = Color(0xFFE2E2E6),
     surface = Color(0xFF15181D),

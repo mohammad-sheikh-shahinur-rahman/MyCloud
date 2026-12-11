@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +62,7 @@ import com.itamadersomajinc.mycloud.ui.components.EmptyState
 import com.itamadersomajinc.mycloud.ui.components.ProgressBlock
 import com.itamadersomajinc.mycloud.ui.components.SectionHeader
 import com.itamadersomajinc.mycloud.ui.components.StatTile
+import com.itamadersomajinc.mycloud.ui.components.Thumb
 
 @Composable
 fun HomeScreen(
@@ -140,6 +144,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(48.dp)
                         .border(1.dp, Color.White.copy(alpha = 0.78f), CircleShape)
+                        .clickable(onClick = onOpenSettings)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
@@ -236,16 +241,59 @@ fun HomeScreen(
             }
         }
 
+        item { SectionHeader("Collections") }
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                StatTile("On device", media.size.toString(), Icons.Outlined.PhotoLibrary, Modifier.weight(1f))
-                StatTile("Albums", albums.size.toString(), Icons.Outlined.Folder, Modifier.weight(1f))
-                StatTile("Indexed", indexed.toString(), Icons.Outlined.AutoAwesome, Modifier.weight(1f))
+                item {
+                    GlassCollectionCard(
+                        title = "Photos",
+                        count = "${media.count { !it.isVideo }}",
+                        icon = Icons.Outlined.PhotoLibrary,
+                        modifier = Modifier.width(150.dp),
+                        onClick = onOpenPhotos
+                    )
+                }
+                item {
+                    GlassCollectionCard(
+                        title = "Albums",
+                        count = "${albums.size}",
+                        icon = Icons.Outlined.Folder,
+                        modifier = Modifier.width(150.dp),
+                        onClick = onOpenFiles
+                    )
+                }
+                item {
+                    GlassCollectionCard(
+                        title = "Indexed",
+                        count = "$indexed",
+                        icon = Icons.Outlined.AutoAwesome,
+                        modifier = Modifier.width(150.dp),
+                        onClick = onOpenSearch
+                    )
+                }
+            }
+        }
+
+        if (media.isNotEmpty()) {
+            item { SectionHeader("Memories") }
+            item {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(media.take(18)) { item ->
+                        Thumb(
+                            model = item.uri,
+                            isVideo = item.isVideo,
+                            modifier = Modifier.size(132.dp).clip(RoundedCornerShape(22.dp))
+                        )
+                    }
+                }
             }
         }
 
@@ -395,6 +443,40 @@ fun HomeScreen(
             }
         }
     }
+    }
+}
+
+@Composable
+private fun GlassCollectionCard(
+    title: String,
+    count: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(118.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+        tonalElevation = 2.dp,
+        shadowElevation = 8.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            Color.White.copy(alpha = 0.72f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Column {
+                Text(count, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

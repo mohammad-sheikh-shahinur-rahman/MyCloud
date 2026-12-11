@@ -3,42 +3,50 @@ package com.itamadersomajinc.mycloud.ui.navigation
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.padding
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.VideoLibrary
-import androidx.compose.material.icons.outlined.Audiotrack
-import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.LibraryBooks
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -82,11 +90,9 @@ private data class Tab(
 private val tabs = listOf(
     Tab("home", "Home", Icons.Filled.Home, Icons.Outlined.Home),
     Tab("photos", "Photos", Icons.Filled.PhotoLibrary, Icons.Outlined.PhotoLibrary),
-    Tab("videos", "Videos", Icons.Filled.VideoLibrary, Icons.Outlined.VideoLibrary),
-    Tab("music", "Music", Icons.Filled.Audiotrack, Icons.Outlined.Audiotrack),
-    Tab("files", "Files", Icons.Filled.Folder, Icons.Outlined.Folder),
-    Tab("foldersync", "Sync", Icons.Filled.Sync, Icons.Outlined.Sync),
-    Tab("settings", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings)
+    Tab("collections", "Collections", Icons.Filled.CollectionsBookmark, Icons.Outlined.CollectionsBookmark),
+    Tab("search", "Search", Icons.Filled.Search, Icons.Outlined.Search),
+    Tab("library", "Library", Icons.Filled.LibraryBooks, Icons.Outlined.LibraryBooks)
 )
 
 @Composable
@@ -109,7 +115,10 @@ fun MainScaffold(
     val settingsVm: SettingsViewModel = viewModel(factory = factory)
     val folderSyncVm: FolderSyncViewModel = viewModel(factory = factory)
 
+    val view = LocalView.current
+
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
             Column {
                 if (route != "audio/{id}" && route != "video/{id}") {
@@ -122,40 +131,90 @@ fun MainScaffold(
                     enter = slideInVertically { it },
                     exit = slideOutVertically { it }
                 ) {
-                    NavigationBar(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                        tonalElevation = 12.dp
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
                     ) {
-                        tabs.forEach { tab ->
-                            val selected = route == tab.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    if (!selected) {
-                                        navController.navigate(tab.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
-                                icon = {
-                                    Icon(
-                                        if (selected) tab.selectedIcon else tab.icon,
-                                        contentDescription = tab.label
-                                    )
-                                },
-                                label = null,
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
-                                    selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                                    indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                        Surface(
+                            modifier = Modifier
+                                .widthIn(max = 560.dp)
+                                .fillMaxWidth(),
+                            shape = RoundedCornerShape(30.dp),
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                            tonalElevation = 16.dp,
+                            shadowElevation = 18.dp,
+                            border = BorderStroke(
+                                1.dp,
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(Color.White.copy(alpha = 0.82f), Color.White.copy(alpha = 0.18f))
                                 )
                             )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 6.dp, vertical = 7.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                tabs.forEach { tab ->
+                                    val selected = route == tab.route
+                                    val scale by animateFloatAsState(
+                                        targetValue = if (selected) 1.04f else 1f,
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                            stiffness = Spring.StiffnessLow
+                                        ),
+                                        label = "navScale"
+                                    )
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(22.dp))
+                                            .background(
+                                                if (selected)
+                                                    androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
+                                                else Color.Transparent
+                                            )
+                                            .graphicsLayer {
+                                                scaleX = scale
+                                                scaleY = scale
+                                            }
+                                            .padding(vertical = 6.dp)
+                                            .clickable {
+                                                if (!selected) {
+                                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                                    navController.navigate(tab.route) {
+                                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                                        launchSingleTop = true
+                                                        restoreState = true
+                                                    }
+                                                }
+                                            },
+                                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(
+                                            if (selected) tab.selectedIcon else tab.icon,
+                                            contentDescription = tab.label,
+                                            tint = if (selected)
+                                                androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer
+                                            else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(21.dp)
+                                        )
+                                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(2.dp))
+                                        Text(
+                                            tab.label,
+                                            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                            color = if (selected)
+                                                androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer
+                                            else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -176,7 +235,7 @@ fun MainScaffold(
                     userPhone = userPhone,
                     localMode = localMode,
                     onOpenPhotos = { navController.navigate("photos") },
-                    onOpenFiles = { navController.navigate("files") },
+                    onOpenFiles = { navController.navigate("library") },
                     onOpenSettings = { navController.navigate("settings") },
                     onOpenSearch = { navController.navigate("search") }
                 )
@@ -187,6 +246,13 @@ fun MainScaffold(
                     vault = vaultVm,
                     onOpenViewer = { id -> navController.navigate("viewer/media/$id") },
                     onOpenSearch = { navController.navigate("search") },
+                    onOpenPerson = { id -> navController.navigate("person/$id") }
+                )
+            }
+            composable("collections") {
+                AlbumsScreen(
+                    library = libraryVm,
+                    onOpenViewer = { id -> navController.navigate("viewer/media/$id") },
                     onOpenPerson = { id -> navController.navigate("person/$id") }
                 )
             }
@@ -218,6 +284,16 @@ fun MainScaffold(
                     library = libraryVm,
                     onOpenViewer = { id -> navController.navigate("viewer/media/$id") },
                     onOpenPerson = { id -> navController.navigate("person/$id") }
+                )
+            }
+            composable("library") {
+                FilesScreen(
+                    vault = vaultVm,
+                    onOpenFile = { id -> navController.navigate("vault/$id") },
+                    onOpenOffline = { navController.navigate("offline") },
+                    onOpenDownloads = { navController.navigate("downloads") },
+                    onOpenStorage = { navController.navigate("storage") },
+                    localMode = localMode
                 )
             }
             composable("files") {
