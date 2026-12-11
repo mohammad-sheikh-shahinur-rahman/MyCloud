@@ -86,7 +86,7 @@ class VaultRepository(
                 else -> false
             }
             if (visible) db.vaultDao().chunks(fileId).map { it.toModel() }
-            else emptyList()
+            else emptyList<ChunkRef>()
         }
 
     // ── CHANNEL ──────────────────────────────────────────────────────────────
@@ -116,7 +116,9 @@ class VaultRepository(
                 val messageId = pinned?.first ?: run {
                     val json = VaultJson.encodeIndex(VaultJson.Index(1L, buildIndexMap(), userId))
                     val sent = telegram.sendText(mapped.id, json)
-                    telegram.call(org.drinkless.tdlib.TdApi.PinChatMessage(mapped.id, sent.id, true, true))
+                    runCatching {
+                        telegram.call(org.drinkless.tdlib.TdApi.PinChatMessage(mapped.id, sent.id, true, true))
+                    }
                     sent.id
                 }
                 val ready = StorageChannel(mapped.id, mapped.title, messageId)

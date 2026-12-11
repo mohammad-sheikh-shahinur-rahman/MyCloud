@@ -157,7 +157,8 @@ fun AppRoot(
                         storageStatus != "READY" -> StorageSetupScreen(
                             status = storageStatus,
                             onRetry = appViewModel::retryStorageSetup,
-                            onCreateReplacement = appViewModel::confirmReplacementStorage
+                            onCreateReplacement = appViewModel::confirmReplacementStorage,
+                            onUseLocalMode = appViewModel::useLocalMode
                         )
                         settings.biometricLock && !unlocked -> LockScreen(
                             userName = state.name,

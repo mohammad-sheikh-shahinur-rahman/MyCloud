@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.dp
 fun StorageSetupScreen(
     status: String,
     onRetry: () -> Unit,
-    onCreateReplacement: () -> Unit
+    onCreateReplacement: () -> Unit,
+    onUseLocalMode: () -> Unit = {}
 ) {
     var confirmReplacement by remember { mutableStateOf(false) }
     val label = when (status) {
@@ -36,6 +37,7 @@ fun StorageSetupScreen(
         "CREATING" -> "Setting up your private storage…"
         "PREPARING" -> "Preparing your files…"
         "NEEDS_CONFIRMATION" -> "Your previous MyCloud storage can't be reached. Your cloud files haven't been deleted."
+        "USER_RESTRICTED" -> "Telegram restricted this account from creating channels. Check Telegram's account restrictions or use MyCloud on this device instead."
         "ERROR" -> "We couldn't finish setting up your storage. Check your connection and try again."
         else -> "Connecting your Telegram account…"
     }
@@ -51,15 +53,19 @@ fun StorageSetupScreen(
             Text(if (status == "READY") "MyCloud is ready!" else "Setting up MyCloud", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-            if (status != "ERROR" && status != "NEEDS_CONFIRMATION") {
+            if (status != "ERROR" && status != "NEEDS_CONFIRMATION" && status != "USER_RESTRICTED") {
                 Spacer(Modifier.height(24.dp))
                 CircularProgressIndicator()
             } else {
                 Spacer(Modifier.height(20.dp))
-                Button(onClick = onRetry) { Text("Try again") }
+                if (status != "USER_RESTRICTED") Button(onClick = onRetry) { Text("Try again") }
                 if (status == "NEEDS_CONFIRMATION") {
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = { confirmReplacement = true }) { Text("Create new private storage") }
+                }
+                if (status == "USER_RESTRICTED") {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = onUseLocalMode) { Text("Continue on this device") }
                 }
             }
         }

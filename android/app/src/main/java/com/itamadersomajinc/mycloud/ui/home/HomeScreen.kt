@@ -3,6 +3,8 @@ package com.itamadersomajinc.mycloud.ui.home
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +45,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,8 +97,22 @@ fun HomeScreen(
         }
     }
 
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.18f),
+                        MaterialTheme.colorScheme.background
+                    )
+                )
+            ),
+        contentAlignment = Alignment.TopCenter
+    ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.widthIn(max = 840.dp).fillMaxSize(),
         contentPadding = PaddingValues(bottom = 40.dp)
     ) {
         item {
@@ -118,7 +137,9 @@ fun HomeScreen(
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier
+                        .size(48.dp)
+                        .border(1.dp, Color.White.copy(alpha = 0.78f), CircleShape)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
@@ -136,9 +157,14 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 16.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    Color.White.copy(alpha = 0.72f)
                 )
             ) {
                 Column(Modifier.padding(20.dp)) {
@@ -191,8 +217,8 @@ fun HomeScreen(
             ) {
                 FilledTonalButton(
                     onClick = { picker.launch(arrayOf("*/*")) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp)
+                    modifier = Modifier.weight(1f).height(54.dp),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Icon(Icons.Outlined.CloudUpload, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -200,8 +226,8 @@ fun HomeScreen(
                 }
                 FilledTonalButton(
                     onClick = { settings.runBackupNow(context) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp)
+                    modifier = Modifier.weight(1f).height(54.dp),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Icon(Icons.Outlined.PhotoLibrary, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -361,13 +387,14 @@ fun HomeScreen(
                 }
                 FilledTonalButton(
                     onClick = onOpenSettings,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp)
+                    modifier = Modifier.weight(1f).height(54.dp),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Text("Settings")
                 }
             }
         }
+    }
     }
 }
 

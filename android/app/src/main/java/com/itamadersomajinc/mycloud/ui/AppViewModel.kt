@@ -100,6 +100,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             val configured =
                 (BuildConfig.TELEGRAM_API_ID > 0 && BuildConfig.TELEGRAM_API_HASH.isNotBlank())
             if (!configured) {
+                _error.value = null
                 _auth.value = AuthState.NeedsCredentials
                 return@launch
             }
@@ -130,8 +131,8 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
                 (BuildConfig.TELEGRAM_API_ID > 0 && BuildConfig.TELEGRAM_API_HASH.isNotBlank())
             if (!configured) {
                 _loginStarted.value = false
-                _error.value = "Telegram sign-in isn't set up in this build. " +
-                    "Use \"Use MyCloud without Telegram\" to open the app on this device."
+                _error.value = null
+                _auth.value = AuthState.NeedsCredentials
                 return@launch
             }
             action { gateway().startAuthorization() }
@@ -152,6 +153,10 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
 
     fun submitPassword(password: String) = action {
         gateway().submitPassword(password)
+    }
+
+    fun requestPasswordRecovery() = action {
+        gateway().requestPasswordRecovery()
     }
 
     fun submitEmail(email: String) = action {
@@ -224,8 +229,12 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
                 if (t is CancellationException) throw t
                 _storageStatus.value = if (t is com.itamadersomajinc.mycloud.core.data.vault.VaultRepository.StorageChannelUnavailableException) {
                     "NEEDS_CONFIRMATION"
+                } else if ((t as? TdLibGateway.TelegramException)?.code == 403 &&
+                    t.message.orEmpty().uppercase().contains("USER_RESTRICTED")) {
+                    "USER_RESTRICTED"
                 } else "ERROR"
-                TvLog.w("AppViewModel", "private storage initialization failed (${t.javaClass.simpleName})")
+                val detail = (t as? TdLibGateway.TelegramException)?.let { " code=${it.code} message=${it.message}" }.orEmpty()
+                TvLog.w("AppViewModel", "private storage initialization failed (${t.javaClass.simpleName})$detail", t)
             } finally {
                 if (storageWorkingUserId == userId) storageWorkingUserId = 0L
             }

@@ -294,6 +294,10 @@ class TdLibGateway(
         call(TdApi.ResendAuthenticationCode(null))
     }
 
+    suspend fun requestPasswordRecovery() {
+        call(TdApi.RequestAuthenticationPasswordRecovery())
+    }
+
     suspend fun submitCode(code: String) {
         call(TdApi.CheckAuthenticationCode(code.trim()))
     }
@@ -395,7 +399,11 @@ class TdLibGateway(
         )
         verifyStorageChannel(chat.id, userId)
         val message = sendText(chat.id, indexJson)
-        call(TdApi.PinChatMessage(chat.id, message.id, true, true))
+        runCatching {
+            call(TdApi.PinChatMessage(chat.id, message.id, true, true))
+        }.onFailure {
+            TvLog.w(tag, "private storage index could not be pinned; using account-bound message recovery")
+        }
         return StorageChannel(chat.id, chat.title, message.id)
     }
 
